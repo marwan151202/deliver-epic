@@ -1,0 +1,193 @@
+# deliver-epic
+
+One command that takes an epic from requirements and a design to an open pull request.
+
+`deliver-epic` is a plugin for [Claude Code](https://claude.com/claude-code). It adds one command, `/deliver-epic`, that runs [Matt Pocock's skills](https://github.com/mattpocock/skills) as a single pipeline. It grills you until the epic is clear, writes the spec and the tickets, builds each ticket test-first, has an independent reviewer check every ticket until the review comes back clean, opens the pull request, and hands you a done report.
+
+You answer questions at the start. After that it works on its own, and it stops at the pull request: reviewing and merging stay with you.
+
+## The flow
+
+```mermaid
+flowchart LR
+    A([input]) <--> B["grill (loop)"]
+    B --> C[spec]
+    C --> D[tickets]
+    D --> E[implement]
+    E <--> F["review & fix (loop)"]
+    F --> G[PR]
+    G --> H([done report])
+```
+
+| Step | What happens |
+| --- | --- |
+| **Grill** | Claude reads your requirements and your design, answers what it can from the codebase, the ADRs and the glossary, and asks you only what is left. Rounds go on until nothing is unclear. This is the only step that asks you anything. |
+| **Spec** | The decisions become a spec in your issue tracker. Decisions that are costly to reverse are recorded as ADRs. |
+| **Tickets** | The spec is cut into small vertical slices, with blocking edges between them. |
+| **Implement** | One ticket at a time, in blocking order. A fresh subagent builds each ticket test-first. |
+| **Review and fix** | A separate reviewer, on the most capable model at maximum effort, checks the ticket against your coding standards and against the spec. The implementer fixes every finding and the reviewer looks again, up to five times. A clean ticket lands as one commit. When all tickets are in, the whole branch is reviewed the same way. |
+| **PR** | The final checks run, the branch is pushed and a pull request is opened against your default branch, ready for review. If a CI run starts, Claude watches it. A failing check or a red CI run is fixed, up to five times, and each fix is reviewed like a ticket. |
+| **Done report** | Printed in the terminal and saved next to the spec: the PR link and the CI result, what landed, what was left for you and why, what the reviews found, which decisions were assumed, and the final test, lint, typecheck and build results. |
+
+A ticket that cannot be finished cleanly is marked `ready-for-human` with the reason: the review is still not clean after five rounds, a finding needs a decision only a person can make, or the tests cannot pass. Tickets that depend on it wait. Independent tickets carry on.
+
+A ticket that is clean but has one criterion only a person can check (a real inbox, a production console) still lands. It is marked `ready-for-human` for that one check, and the tickets after it go ahead.
+
+[examples/report.md](examples/report.md) shows what the report looks like.
+
+## Prerequisites
+
+- **Claude Code**, version 2.1.292 or later: the reviewer's effort setting needs it. Reviews on Fable 5.2 need version 2.1.321 or later.
+- **Matt Pocock's skills plugin**, `mattpocock-skills` (this plugin was written against version 1.3.1). It is declared as a dependency, so installing `deliver-epic` installs it from the official marketplace when it is missing. To install it yourself: `/plugin install mattpocock-skills@claude-plugins-official`.
+- **`/setup-matt-pocock-skills`, run once in each repo.** It records where your issues live, your triage labels and your domain docs under `docs/agents/`. `deliver-epic` reads that configuration, and stops if it is missing.
+- **A CLI for your git host, logged in**: [`gh`](https://cli.github.com) for GitHub, or [`az`](https://learn.microsoft.com/cli/azure/) with the `azure-devops` extension for Azure DevOps. On any other host, the run prints the command for opening the pull request yourself.
+- **A git repository** with an `origin` remote and no uncommitted changes to tracked files. Untracked files are fine: the run leaves them where they are.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add Marwannnnnntarek/deliver-epic
+/plugin install deliver-epic@deliver-epic
+```
+
+If `/deliver-epic` does not show up afterwards, run `/reload-plugins` or restart Claude Code.
+
+## Usage
+
+### Start a new epic
+
+```
+/deliver-epic <requirements> <design>
+```
+
+- `<requirements>`: a file path, or the text itself.
+- `<design>`: a file path, an image, or a Figma or other link.
+
+```
+/deliver-epic docs/requirements/saved-searches.md designs/saved-searches.png
+/deliver-epic "Shoppers can save a search and get an email when new items match it" https://www.figma.com/design/...
+```
+
+### Continue an existing epic
+
+```
+/deliver-epic <epic folder>
+```
+
+Point it at an epic folder that already holds a spec, and the grill is skipped. Whatever exists is kept: with a spec and no tickets, the run starts at the tickets; with tickets, it starts at the first ticket that is not done. The same form resumes a run that was interrupted.
+
+```
+/deliver-epic .scratch/epic-4-saved-searches
+```
+
+The epic branch is cut from your default branch, so the folder has to be there already, or not committed yet. If it is committed only on another branch, the run stops and says so.
+
+If another plugin also has a `/deliver-epic` command, use the full name: `/deliver-epic:deliver-epic`.
+
+## During a run
+
+- **First, the reviewer is checked.** Before the grill, the run starts a throwaway subagent on the reviewer's model and tells you which model will review. If Claude Code wants your consent to bill that model to usage credits, this is when it asks.
+- **The grill is yours.** Questions come in numbered rounds, each with a recommended answer. When nothing is unclear, Claude prints every decision, including the ones it assumed from your docs and code, and carries on without waiting for a go-ahead. Read the assumed ones: that is the moment to interrupt.
+- **The rest is unattended.** How unattended depends on your permission settings: a permission prompt pauses the run until you answer it.
+- **It takes a while.** Tickets are built one after another, and each one goes through at least one maximum-effort review. Plan for hours.
+- **You can stop and resume.** Every finished ticket is a commit on the epic branch, and its status is in the tracker. Run `/deliver-epic <epic folder>` to carry on. If you stopped in the middle of a ticket, its unfinished work is on a local work branch: commit what is uncommitted there, or discard it, before you resume.
+
+## Cost
+
+Read this before your first run.
+
+Implementation runs on the model your session uses. **Reviews run on the most capable model available (`fable`, or `opus` where `fable` is not available) at maximum effort**, and there are many of them: at least one per ticket and one for the whole epic, each repeated after every round of fixes, up to five times. An epic of eight tickets means at least nine maximum-effort reviews, and more when the reviews find things. A fix for a failing check or a red CI run is reviewed too. Each review also runs two sub-reviews, one for standards and one for the spec.
+
+That is deliberate: the review is what makes it reasonable to let the run go unattended. It is also the largest part of what a run costs, in subscription usage or in API spend. Depending on your plan, Fable can be billed to usage credits instead of your plan's included usage. To spend less, name another reviewer model or effort in the project add-on, described below.
+
+## What it will not do
+
+- **Merge.** The pull request is opened ready for review, with no reviewers set and auto-complete off. Approving and merging are yours.
+- **Force-push, or push to your default branch.** It pushes one branch, the epic's, and names that branch in every push.
+- **Rewrite or throw away work.** No rebase, no amend, no hard reset, no `git clean`. Your untracked files stay where they are.
+- **Skip hooks.** A failing commit or push hook is a failure to fix.
+- **Commit secrets.** Files are staged by path, and credentials, keys, tokens and `.env` files are kept out of commits.
+- **Deploy.** "Done" means that the pull request is open and its CI is green. Nothing is deployed, published or migrated.
+
+These are instructions to a model, not a lock. Protect your default branch on the host (required reviews, no direct pushes), so that the host enforces the same rules. Claude Code's [permission settings](https://code.claude.com/docs/en/permissions) can narrow what a session may run.
+
+## Project add-on
+
+Out of the box, `deliver-epic` follows what `/setup-matt-pocock-skills` wrote to `docs/agents/`. To give it rules of your own, add a file named `docs/agents/deliver-epic.md` to your repo. It is plain markdown, it is read at the start of every run, and what it says overrides the plugin's defaults. Rules about epics that already sit in your `CLAUDE.md` or `AGENTS.md` are picked up too. Where they disagree with the add-on file, the add-on file wins.
+
+There is no fixed schema. Write the rules the way you would explain them to a new teammate. For example:
+
+```markdown
+# deliver-epic add-on
+
+## Epics and branches
+- Epic folders live in `work/epics/` and are named `epic-<n>-<slug>`.
+- Epic branches are named `epic/<n>-<slug>`.
+
+## Done
+- A finished ticket gets `Status: done`.
+
+## Extra artefacts
+- Decisions that are costly to reverse are recorded as ADRs in `docs/decisions/`.
+- Every requirement an epic delivers gets a row in `docs/traceability.md` that links the requirement to its ticket.
+
+## Checks
+- Tests: `pnpm test`
+- Lint: `pnpm lint`
+- Typecheck: `pnpm typecheck`
+- Build: `pnpm build`
+
+## Release notes
+- One file per epic in `docs/release-notes/`, following `docs/release-notes/TEMPLATE.md`.
+
+## CI
+- Wait up to 90 minutes for a run.
+
+## Reviewer
+- Model `opus`, effort `high`.
+```
+
+An add-on can change:
+
+- where epic folders live, and how epics and branches are named;
+- the status that means "done";
+- extra artefacts that every epic must update, such as ADRs or a traceability file;
+- the commands for tests, lint, typecheck and build;
+- where release notes go;
+- how long the run waits for a CI run (an hour by default);
+- the reviewer's model and effort.
+
+An add-on cannot change the rules under [What it will not do](#what-it-will-not-do).
+
+## What a run leaves behind
+
+- **The epic folder** in your tracker: the spec, one file per ticket, and `report.md`. On GitHub or GitLab issues, the spec and the tickets are issues, and the report is a comment on the spec issue.
+- **ADRs and glossary entries** for the decisions and terms the epic introduced.
+- **One branch**, `feature/epic-<n>-<slug>`, holding one commit per ticket (the code together with the ticket's updated status), one commit for the fixes from the epic-wide review if there were any, one commit for each fix of a failing check, and the docs commits for the spec, the tickets, the release notes and the report.
+- **An open pull request.**
+- **Local branches** named `<epic branch>--ticket-<id>`, one for each ticket left for a human. They hold the unfinished work, and they are not pushed. A fix that did not get through its review is parked the same way, on `<epic branch>--epic-review` or `<epic branch>--fix-<n>`, and the report names it.
+
+## Updating
+
+Marketplaces you add yourself do not update on their own unless you turn auto-update on for them in the `/plugin` menu. To update by hand in Claude Code, run `/plugin`, open the **Marketplaces** tab, select `deliver-epic` and choose **Update marketplace**. Or from a shell:
+
+```
+claude plugin marketplace update deliver-epic
+claude plugin update deliver-epic@deliver-epic
+```
+
+Then run `/reload-plugins`, or start a new session.
+
+Matt Pocock's skills are not copied into this plugin. Every run reads them from your installed `mattpocock-skills`, so updating that plugin is all it takes to follow his latest method. It comes from the official marketplace, which updates on its own by default.
+
+## Credits
+
+`deliver-epic` is orchestration. The method behind every step (the grilling, the spec, tickets as tracer bullets, test-driven implementation, the two-axis code review) is the work of [Matt Pocock](https://github.com/mattpocock), published under the MIT licence at https://github.com/mattpocock/skills. This plugin reads his skills from your installed copy at run time and contains none of their text.
+
+Thank you, Matt.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Marwan Tarek.

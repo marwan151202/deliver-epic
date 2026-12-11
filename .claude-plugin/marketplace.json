@@ -1,0 +1,17 @@
+{
+  "name": "deliver-epic",
+  "owner": {
+    "name": "Marwan Tarek",
+    "url": "https://github.com/Marwannnnnntarek"
+  },
+  "description": "One command that takes an epic from requirements and a design to an open pull request, by orchestrating Matt Pocock's skills.",
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "deliver-epic",
+      "source": "./plugins/deliver-epic",
+      "description": "Deliver a whole epic with one command: grill, spec, tickets, test-first implementation with independent review loops, pull request and done report.",
+      "category": "engineering"
+    }
+  ]
+}
