@@ -1,5 +1,9 @@
 # deliver-epic
 
+[![Validate plugin](https://github.com/Marwannnnnntarek/deliver-epic/actions/workflows/validate.yml/badge.svg)](https://github.com/Marwannnnnntarek/deliver-epic/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8b5cf6)](https://claude.com/claude-code)
+
 One command that takes an epic from requirements and a design to an open pull request.
 
 `deliver-epic` is a plugin for [Claude Code](https://claude.com/claude-code). It adds one command, `/deliver-epic`, that runs [Matt Pocock's skills](https://github.com/mattpocock/skills) as a single pipeline. It grills you until the epic is clear, writes the spec and the tickets, builds each ticket test-first, has an independent reviewer check every ticket until the review comes back clean, opens the pull request, and hands you a done report.

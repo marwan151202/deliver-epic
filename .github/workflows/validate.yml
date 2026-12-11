@@ -1,0 +1,45 @@
+name: Validate plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JSON manifests parse
+        run: |
+          for f in .claude-plugin/marketplace.json plugins/deliver-epic/.claude-plugin/plugin.json; do
+            jq empty "$f" && echo "ok: $f"
+          done
+
+      - name: Check relative markdown links resolve
+        run: |
+          status=0
+          while IFS= read -r file; do
+            dir=$(dirname "$file")
+            grep -oE '\]\([^)#]+' "$file" | sed 's/^](//' | grep -vE '^(https?:|mailto:)' | while IFS= read -r link; do
+              if [ ! -e "$dir/$link" ]; then echo "broken: $file -> $link"; echo x >> /tmp/broken; fi
+            done
+          done < <(git ls-files '*.md')
+          [ ! -s /tmp/broken ] || status=1
+          exit $status
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate marketplace and plugin
+        run: |
+          claude plugin validate . --strict
+          claude plugin validate plugins/deliver-epic --strict
