@@ -33,7 +33,7 @@ A ticket that cannot be finished cleanly is marked `ready-for-human` with the re
 
 A ticket that is clean but has one criterion only a person can check (a real inbox, a production console) still lands. It is marked `ready-for-human` for that one check, and the tickets after it go ahead.
 
-[examples/report.md](examples/report.md) shows what the report looks like.
+[examples/report.md](examples/report.md) shows what the report looks like, and [docs/design-decisions.md](docs/design-decisions.md) explains why the workflow is built this way.
 
 ## Prerequisites
 
