@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Pinned so that a Claude Code release cannot break validation on its own.
+  # Raise it on purpose, in its own pull request.
+  CLAUDE_CODE_VERSION: 2.1.341
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -20,24 +25,18 @@ jobs:
 
       - name: Check JSON manifests parse
         run: |
-          for f in .claude-plugin/marketplace.json plugins/deliver-epic/.claude-plugin/plugin.json; do
+          for f in .claude-plugin/marketplace.json plugins/deliver-epic/.claude-plugin/plugin.json examples/settings.json; do
             jq empty "$f" && echo "ok: $f"
           done
 
-      - name: Check relative markdown links resolve
-        run: |
-          status=0
-          while IFS= read -r file; do
-            dir=$(dirname "$file")
-            grep -oE '\]\([^)#]+' "$file" | sed 's/^](//' | grep -vE '^(https?:|mailto:)' | while IFS= read -r link; do
-              if [ ! -e "$dir/$link" ]; then echo "broken: $file -> $link"; echo x >> /tmp/broken; fi
-            done
-          done < <(git ls-files '*.md')
-          [ ! -s /tmp/broken ] || status=1
-          exit $status
+      - name: Check relative links and their anchors
+        run: node scripts/check-links.mjs
+
+      - name: Check the version matches CHANGELOG.md and SKILL.md
+        run: node scripts/check-version.mjs
 
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
       - name: Validate marketplace and plugin
         run: |

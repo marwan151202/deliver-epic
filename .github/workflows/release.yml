@@ -1,0 +1,44 @@
+name: Release
+
+# When main carries a version that has no tag yet, tag it and publish a
+# GitHub release with that version's CHANGELOG.md section.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read and check the version
+        id: version
+        run: echo "version=$(node scripts/check-version.mjs)" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            echo "${tag} exists: nothing to release."
+            exit 0
+          fi
+          awk -v v="${VERSION}" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on && /^\[[^]]+\]: / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          gh release create "${tag}" --target "${GITHUB_SHA}" --title "${tag}" --notes-file notes.md

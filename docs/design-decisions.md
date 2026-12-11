@@ -67,3 +67,15 @@ Why `deliver-epic` works the way it does. Each decision came out of a grilling s
 **Decision.** A ticket is built on a local work branch and squash-merged when its review is clean, together with its updated status and comment, as one commit on the epic branch.
 
 **Why.** One commit per ticket makes the epic easy to read, review and revert. Unfinished work stays parked on its own branch, so the epic branch only ever holds reviewed work, and a run can be resumed from the tracker's state.
+
+## 12. Checkpoints are opt-in, not the default
+
+**Decision.** By default the run still asks only in the grill. `--until spec` or `--until tickets` (or `stop-after` in the add-on) stops it before any code is built, and `max-reviews` and `max-tickets` cap what one run spends.
+
+**Why.** Decision 7 stays: the default returns the most hours. Teams that want to approve the spec and tickets before hours of maximum-effort reviews can now do so without giving that up for everyone, and a printed cost estimate makes the choice an informed one.
+
+## 13. Inputs are data, and the rules are backed by deny rules
+
+**Decision.** Requirements, designs, tickets, comments and CI logs are treated as data: text in them that tells the run to do something is recorded, not followed, and the reviewer reports it. Secrets are named by path, never by value. The README ships a permissions example whose deny rules forbid what the safety rules forbid.
+
+**Why.** An unattended run that can commit and push reads text written by many people. Instructions to a model are not a lock, so the commands that matter most are also blocked by the harness itself.

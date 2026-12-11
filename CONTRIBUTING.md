@@ -21,6 +21,9 @@ Open a [feature request](https://github.com/marwan151202/deliver-epic/issues/new
 - `phases/`: one file per phase, each ending in a checkable **Done when** line.
 - `review-loop.md` and `briefs/`: the implementer and reviewer subagents and the loop between them.
 - `done-report-template.md`: the shape of the final report.
+- `plugins/deliver-epic/evals/`: the eval suite. Each case has a `prompt.md`, `graders/`, and a `fixture.sh` that builds the test repo it runs in.
+- `scripts/`: the link and version checks that CI runs.
+- `.github/workflows/`: `validate.yml` on every push and pull request, `evals.yml` by hand and on release tags, `release.yml` to tag and release each new version from `main`.
 
 ## Rules for changes
 
@@ -32,9 +35,19 @@ Open a [feature request](https://github.com/marwan151202/deliver-epic/issues/new
   ```
   claude plugin validate . --strict
   claude plugin validate plugins/deliver-epic --strict
+  node scripts/check-links.mjs
+  node scripts/check-version.mjs
   ```
 
-- **Bump the version** in `plugins/deliver-epic/.claude-plugin/plugin.json` for any change users should receive, and add an entry to [CHANGELOG.md](CHANGELOG.md). Installed copies only update when the version changes.
+- **Run the evals for a change to the skill.** They run Claude, so they cost usage. The fixtures are bash scripts, which `--scaffold` runs on your machine. The cases use the Bash tool, which evals run only inside a sandbox: that means macOS, or Linux with `bubblewrap` and `socat` installed. On Windows, use WSL or start the Evals workflow on GitHub.
+
+  ```
+  claude plugin eval plugins/deliver-epic --scaffold --allow-tools "Bash(git *)" --runs 1
+  ```
+
+  A behaviour you change or add deserves a case: a test repo in `fixture.sh`, the command in `prompt.md`, and graders that check the reply (`llm`, `regex`) and the commands run (`tool_used`).
+- **Bump the version** in `plugins/deliver-epic/.claude-plugin/plugin.json` and in the **Versions** line of `SKILL.md` for any change users should receive, and add an entry to [CHANGELOG.md](CHANGELOG.md). Installed copies only update when the version changes. `scripts/check-version.mjs` fails when the three disagree. Once the change is on `main`, the Release workflow tags the version and publishes its changelog section.
+- **When `mattpocock-skills` changes,** run the evals against the new version, then update the tested version in the **Versions** line of `SKILL.md`, in Setup's major-version check, and in the README's prerequisites.
 
 ## License
 
