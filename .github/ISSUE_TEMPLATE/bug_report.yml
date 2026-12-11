@@ -1,0 +1,57 @@
+name: Bug report
+description: A run did something it should not have, or stopped where it should not.
+labels: [bug]
+body:
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase
+      description: Where was the run when it went wrong?
+      options:
+        - Setup
+        - 1. Grill
+        - 2. Branch
+        - 3. Spec
+        - 4. Tickets
+        - 5. Implement
+        - 6. Epic-wide review
+        - 7. Release notes
+        - 8. Push and PR
+        - 9. Done report
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did the run do, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Relevant part of report.md or the terminal
+      description: Remove anything private first.
+      render: markdown
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code version
+      placeholder: claude --version
+    validations:
+      required: true
+  - type: input
+    id: matt-version
+    attributes:
+      label: mattpocock-skills version
+  - type: dropdown
+    id: tracker
+    attributes:
+      label: Issue tracker
+      options: [Local markdown, GitHub issues, GitLab issues, Other]
+  - type: dropdown
+    id: host
+    attributes:
+      label: Git host
+      options: [GitHub, Azure DevOps, Other]

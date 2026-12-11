@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a change to the workflow.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What do you do by hand today that the workflow should do, or do differently?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Which phase it touches, and how. If it reverses a decision in docs/design-decisions.md, say why.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

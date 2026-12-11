@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Matt Pocock's skills
+    url: https://github.com/mattpocock/skills
+    about: Problems inside grilling, to-spec, to-tickets, tdd or code-review themselves belong there.
