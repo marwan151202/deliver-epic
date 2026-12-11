@@ -1,13 +1,13 @@
 {
   "name": "deliver-epic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deliver a whole epic with one command: grill the requirements, write the spec and tickets, build each ticket test-first with an independent review loop, open the pull request and report. Orchestrates Matt Pocock's skills.",
   "author": {
     "name": "Marwan Tarek",
-    "url": "https://github.com/Marwannnnnntarek"
+    "url": "https://github.com/marwan151202"
   },
-  "homepage": "https://github.com/Marwannnnnntarek/deliver-epic",
-  "repository": "https://github.com/Marwannnnnntarek/deliver-epic",
+  "homepage": "https://github.com/marwan151202/deliver-epic",
+  "repository": "https://github.com/marwan151202/deliver-epic",
   "license": "MIT",
   "keywords": [
     "epic",

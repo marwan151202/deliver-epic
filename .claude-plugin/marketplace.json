@@ -2,7 +2,7 @@
   "name": "deliver-epic",
   "owner": {
     "name": "Marwan Tarek",
-    "url": "https://github.com/Marwannnnnntarek"
+    "url": "https://github.com/marwan151202"
   },
   "description": "One command that takes an epic from requirements and a design to an open pull request, by orchestrating Matt Pocock's skills.",
   "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],

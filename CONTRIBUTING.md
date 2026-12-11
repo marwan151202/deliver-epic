@@ -4,7 +4,7 @@ Thanks for helping make `deliver-epic` better. Issues and pull requests are welc
 
 ## Reporting a problem
 
-Open a [bug report](https://github.com/Marwannnnnntarek/deliver-epic/issues/new?template=bug_report.yml). The most useful reports include:
+Open a [bug report](https://github.com/marwan151202/deliver-epic/issues/new?template=bug_report.yml). The most useful reports include:
 
 - the phase the run was in (1 to 9) and what it did instead of what you expected;
 - your Claude Code version (`claude --version`) and your `mattpocock-skills` version;
@@ -13,7 +13,7 @@ Open a [bug report](https://github.com/Marwannnnnntarek/deliver-epic/issues/new?
 
 ## Proposing a change
 
-Open a [feature request](https://github.com/Marwannnnnntarek/deliver-epic/issues/new?template=feature_request.yml) first for anything larger than a fix, so the approach can be agreed before you spend time on it. Check [docs/design-decisions.md](docs/design-decisions.md): a change that reverses one of those decisions needs a strong reason.
+Open a [feature request](https://github.com/marwan151202/deliver-epic/issues/new?template=feature_request.yml) first for anything larger than a fix, so the approach can be agreed before you spend time on it. Check [docs/design-decisions.md](docs/design-decisions.md): a change that reverses one of those decisions needs a strong reason.
 
 ## How the plugin is laid out
 

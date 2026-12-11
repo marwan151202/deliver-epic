@@ -4,6 +4,12 @@ All notable changes to `deliver-epic` are recorded here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Changed
+
+- The GitHub owner is now `marwan151202`. Install with `/plugin marketplace add marwan151202/deliver-epic`; the old owner name redirects, but update any saved commands.
+
 ## [0.1.0] - 2026-12-11
 
 First public release.
@@ -22,5 +28,6 @@ First public release.
 - Matt Pocock's skills read from the newest installed `mattpocock-skills` at run time, declared as a plugin dependency.
 - Design decisions, contributing guide, issue forms, pull request template, plugin icon and CI validation.
 
-[Unreleased]: https://github.com/Marwannnnnntarek/deliver-epic/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Marwannnnnntarek/deliver-epic/releases/tag/v0.1.0
+[Unreleased]: https://github.com/marwan151202/deliver-epic/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/marwan151202/deliver-epic/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/marwan151202/deliver-epic/releases/tag/v0.1.0

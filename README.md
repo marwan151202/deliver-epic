@@ -1,6 +1,6 @@
 # deliver-epic
 
-[![Validate plugin](https://github.com/Marwannnnnntarek/deliver-epic/actions/workflows/validate.yml/badge.svg)](https://github.com/Marwannnnnntarek/deliver-epic/actions/workflows/validate.yml)
+[![Validate plugin](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml/badge.svg)](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8b5cf6)](https://claude.com/claude-code)
 
@@ -52,7 +52,7 @@ A ticket that is clean but has one criterion only a person can check (a real inb
 In Claude Code:
 
 ```
-/plugin marketplace add Marwannnnnntarek/deliver-epic
+/plugin marketplace add marwan151202/deliver-epic
 /plugin install deliver-epic@deliver-epic
 ```
 
