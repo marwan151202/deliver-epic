@@ -19,15 +19,17 @@ The **frontier** is every open ticket whose blockers have all landed. An open ti
 
 ## One ticket
 
+Before you take a ticket, check the budget: if the add-on's `max-reviews` or `max-tickets` is reached, take none, write in the report's **Notes** which cap stopped the run and which tickets are still open, and go to phase 6.
+
 Take the lowest-numbered ticket on the frontier.
 
 1. **Open the work branch** `<epic branch>--ticket-<ticket id>`.
 2. **Build.** Start a fresh implementer with the ticket as its assignment. If its report says `BLOCKED`, go to step 5.
 3. **Review.** Run the review loop. The fixed point is the epic branch. The requirement source is the ticket, with the spec as background. Every other ticket's work is outside this diff. On any ending other than clean, go to step 5.
 4. **Land** the work branch's tip, with the ticket's id in the commit's subject. On a local tracker, write the **landed record** into the ticket file after the squash and before the commit, so that the ticket's code and its record are one commit. On an issue tracker, post the record once the commit exists, with its hash. The ticket is finished: skip step 5.
-5. **Leave for a human.** Park the work branch. Set the `ready-for-human` label in place of `ready-for-agent`, and append under `## Comments` the reason (the open findings, the question, the failing tests), what a person must decide or do, and where the work is parked. Each ticket that this one now holds gets a comment naming it as the blocker. On a local tracker, commit these records as one `docs` commit.
+5. **Leave for a human.** Park the work branch. Set the `ready-for-human` label in place of `ready-for-agent`, and append under `## Comments` the reason (the open findings, the question, the failing tests), what a person must decide or do, and where the work is parked. Each ticket that this one now holds gets a comment naming it as the blocker. On a local tracker, commit these records as one `docs` commit. Send the user a notification: the ticket's id and title, and what a person must decide or do.
 
-After each ticket, print one line: its id, its outcome, and its commit. Repeat until the frontier is empty.
+After each ticket, print one line: its id, its outcome, and its commit. Repeat until the frontier is empty or the budget stops the run.
 
 ## The landed record
 
@@ -41,4 +43,4 @@ On an issue tracker the record follows the commit, so a run can be cut off betwe
 
 ## Done when
 
-The frontier is empty; every ticket is landed, left for a human with its reason, not ready, or held with its blocker named; the epic branch has one commit for each ticket that landed in this run; and the tree is clean on the epic branch.
+The frontier is empty, or a budget cap stopped the run and the report names it; every ticket is landed, left for a human with its reason, not ready, held with its blocker named, or still open behind the budget; the epic branch has one commit for each ticket that landed in this run; and the tree is clean on the epic branch.

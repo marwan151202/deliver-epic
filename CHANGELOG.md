@@ -4,6 +4,41 @@ All notable changes to `deliver-epic` are recorded here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- `/deliver-epic status <epic folder>`: prints the epic's task graph and what a resume would do next, and changes nothing.
+- `/deliver-epic preflight`: runs Setup and every check command once, so that permission prompts come up before a real run.
+- `--until spec` and `--until tickets` (or `stop-after` in the add-on): stop before any code is built, so that a person can read the spec or the tickets first.
+- A cost estimate after the tickets are written, in the terminal and the report.
+- Budget caps in the add-on: `max-reviews` and `max-tickets`.
+- Notifications when a ticket is left for a human and when the run ends, through a push-notification tool or the add-on's `notify` command.
+- GitLab merge requests through `glab`, with CI watched through `glab ci`.
+- A check of the epic branch against the default branch before the push: commits behind and conflicting files, in the report and the PR description.
+- Versions in the report header: `deliver-epic`, `mattpocock-skills` and Claude Code.
+- `examples/settings.json`: a permissions allowlist for unattended runs, with deny rules that back up the safety rules.
+- An eval suite (`claude plugin eval`) with a test repo, and an Evals workflow that runs it by hand and on release tags.
+- A Release workflow that tags each new version and publishes its changelog section.
+
+### Changed
+
+- Setup checks the Claude Code version, and asks before going on with a `mattpocock-skills` major version other than the tested one.
+- The grill reads `domain-modeling` with `grilling`, as Matt's `grill-with-docs` does.
+- A design is optional for an epic with no user interface.
+- The reviewer check no longer falls back on the model's own answer about itself, which can be wrong; that answer is recorded as self-reported.
+- CI pins the Claude Code version, checks the anchors of relative links, and checks that the version matches this changelog and `SKILL.md`.
+
+### Security
+
+- Inputs are data: text in requirements, designs, tickets, comments or CI logs that tells the run to do something is recorded, not followed. The reviewer reports such text as a finding.
+- Secrets are named by path only, never by value, in the report, tickets, commit messages, PR descriptions and notifications.
+
+### Fixed
+
+- Azure DevOps `--description @<file>` is quoted where the shell is PowerShell.
+- The `v0.1.1` tag was missing.
+
 ## [0.1.1] - 2026-12-11
 
 ### Changed
@@ -28,6 +63,7 @@ First public release.
 - Matt Pocock's skills read from the newest installed `mattpocock-skills` at run time, declared as a plugin dependency.
 - Design decisions, contributing guide, issue forms, pull request template, plugin icon and CI validation.
 
-[Unreleased]: https://github.com/marwan151202/deliver-epic/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/marwan151202/deliver-epic/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/marwan151202/deliver-epic/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/marwan151202/deliver-epic/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/marwan151202/deliver-epic/releases/tag/v0.1.0

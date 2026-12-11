@@ -10,8 +10,10 @@
 - **Branch:** `feature/epic-4-saved-searches`
 - **Pull request:** https://github.com/example-org/example-shop/pull/128, ready for review, targets `main`
 - **CI:** passed on commit `9c41e7a`, after 1 fix
-- **Tickets:** 4 landed, 1 left for a human, 1 held, 0 not ready
+- **Default branch:** merges cleanly, 3 commits behind `main`
+- **Tickets:** 4 landed, 1 left for a human, 1 held, 0 not ready, 0 still open behind the budget
 - **Reviewer:** Fable 5.2 at max effort
+- **Versions:** deliver-epic 0.2.0, mattpocock-skills 1.3.1, Claude Code 2.1.341
 - **Deployed:** Nothing. This run is done when the pull request is open and its CI is green: reached. A person reviews it, merges it and deploys it.
 
 ## Tickets landed
@@ -95,3 +97,4 @@ Written to `docs/release-notes/saved-searches.md`.
 
 - The first CI run failed on a lint rule that runs only in CI. The fix went through its own review and landed as `9c41e7a`, and the second run passed.
 - Ticket 05's unfinished work is on a local branch. It was not pushed.
+- Cost estimate after the tickets: 6 tickets to build, at least 7 reviews on fable at max effort, at most 35. The run took 11.

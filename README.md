@@ -30,7 +30,7 @@ flowchart LR
 | **Tickets** | The spec is cut into small vertical slices, with blocking edges between them. |
 | **Implement** | One ticket at a time, in blocking order. A fresh subagent builds each ticket test-first. |
 | **Review and fix** | A separate reviewer, on the most capable model at maximum effort, checks the ticket against your coding standards and against the spec. The implementer fixes every finding and the reviewer looks again, up to five times. A clean ticket lands as one commit. When all tickets are in, the whole branch is reviewed the same way. |
-| **PR** | The final checks run, the branch is pushed and a pull request is opened against your default branch, ready for review. If a CI run starts, Claude watches it. A failing check or a red CI run is fixed, up to five times, and each fix is reviewed like a ticket. |
+| **PR** | The final checks run, the branch is pushed and a pull request is opened against your default branch, ready for review. Before the push, the branch is checked against your default branch, and conflicts are named in the pull request. If a CI run starts, Claude watches it. A failing check or a red CI run is fixed, up to five times, and each fix is reviewed like a ticket. |
 | **Done report** | Printed in the terminal and saved next to the spec: the PR link and the CI result, what landed, what was left for you and why, what the reviews found, which decisions were assumed, and the final test, lint, typecheck and build results. |
 
 A ticket that cannot be finished cleanly is marked `ready-for-human` with the reason: the review is still not clean after five rounds, a finding needs a decision only a person can make, or the tests cannot pass. Tickets that depend on it wait. Independent tickets carry on.
@@ -41,11 +41,11 @@ A ticket that is clean but has one criterion only a person can check (a real inb
 
 ## Prerequisites
 
-- **Claude Code**, version 2.1.292 or later: the reviewer's effort setting needs it. Reviews on Fable 5.2 need version 2.1.321 or later.
-- **Matt Pocock's skills plugin**, `mattpocock-skills` (this plugin was written against version 1.3.1). It is declared as a dependency, so installing `deliver-epic` installs it from the official marketplace when it is missing. To install it yourself: `/plugin install mattpocock-skills@claude-plugins-official`.
+- **Claude Code**, version 2.1.292 or later: the reviewer's effort setting needs it. Reviews on Fable 5.2 need version 2.1.321 or later. The run checks this at the start.
+- **Matt Pocock's skills plugin**, `mattpocock-skills` 1.x (tested with 1.3.1). With another major version, the run tells you and asks before it goes on. It is declared as a dependency, so installing `deliver-epic` installs it from the official marketplace when it is missing. To install it yourself: `/plugin install mattpocock-skills@claude-plugins-official`.
 - **`/setup-matt-pocock-skills`, run once in each repo.** It records where your issues live, your triage labels and your domain docs under `docs/agents/`. `deliver-epic` reads that configuration, and stops if it is missing.
-- **A CLI for your git host, logged in**: [`gh`](https://cli.github.com) for GitHub, or [`az`](https://learn.microsoft.com/cli/azure/) with the `azure-devops` extension for Azure DevOps. On any other host, the run prints the command for opening the pull request yourself.
-- **A git repository** with an `origin` remote and no uncommitted changes to tracked files. Untracked files are fine: the run leaves them where they are.
+- **A CLI for your git host, logged in**: [`gh`](https://cli.github.com) for GitHub, [`glab`](https://gitlab.com/gitlab-org/cli) for GitLab, or [`az`](https://learn.microsoft.com/cli/azure/) with the `azure-devops` extension for Azure DevOps. On any other host, the run prints the command for opening the pull request yourself.
+- **A git repository** with an `origin` remote and no uncommitted changes to tracked files. Untracked files are fine: the run leaves them where they are. Git 2.38 or later lets the run check the epic branch against your default branch before it opens the pull request.
 
 ## Install
 
@@ -63,16 +63,25 @@ If `/deliver-epic` does not show up afterwards, run `/reload-plugins` or restart
 ### Start a new epic
 
 ```
-/deliver-epic <requirements> <design>
+/deliver-epic <requirements> [design]
 ```
 
 - `<requirements>`: a file path, or the text itself.
-- `<design>`: a file path, an image, or a Figma or other link.
+- `[design]`: a file path, an image, or a Figma or other link. An epic with no user interface, such as an API or a background job, needs none.
 
 ```
 /deliver-epic docs/requirements/saved-searches.md designs/saved-searches.png
 /deliver-epic "Shoppers can save a search and get an email when new items match it" https://www.figma.com/design/...
+/deliver-epic docs/requirements/nightly-export.md
 ```
+
+### Stop before the code
+
+```
+/deliver-epic <requirements> [design] --until tickets
+```
+
+`--until spec` stops after the spec, and `--until tickets` after the tickets, before anything is built. Read them, change what you want, then run `/deliver-epic <epic folder>` to build. A `stop-after` line in the [project add-on](#project-add-on) makes this the default for a repo.
 
 ### Continue an existing epic
 
@@ -88,14 +97,32 @@ Point it at an epic folder that already holds a spec, and the grill is skipped. 
 
 The epic branch is cut from your default branch, so the folder has to be there already, or not committed yet. If it is committed only on another branch, the run stops and says so.
 
+### See where an epic stands
+
+```
+/deliver-epic status <epic folder>
+```
+
+Prints each ticket's state (landed, left for a human, held, not ready, open) with its commit, its blocker or its reason, and what a resume would do next. It changes nothing.
+
+### Check a repo before the first run
+
+```
+/deliver-epic preflight
+```
+
+Runs the setup checks and each of your check commands once, without changing anything, and lists the permission prompts you answered. Allow those in your settings (see [Permissions for an unattended run](#permissions-for-an-unattended-run)) and a real run will not stop to ask.
+
 If another plugin also has a `/deliver-epic` command, use the full name: `/deliver-epic:deliver-epic`.
 
 ## During a run
 
 - **First, the reviewer is checked.** Before the grill, the run starts a throwaway subagent on the reviewer's model and tells you which model will review. If Claude Code wants your consent to bill that model to usage credits, this is when it asks.
 - **The grill is yours.** Questions come in numbered rounds, each with a recommended answer. When nothing is unclear, Claude prints every decision, including the ones it assumed from your docs and code, and carries on without waiting for a go-ahead. Read the assumed ones: that is the moment to interrupt.
-- **The rest is unattended.** How unattended depends on your permission settings: a permission prompt pauses the run until you answer it.
-- **It takes a while.** Tickets are built one after another, and each one goes through at least one maximum-effort review. Plan for hours.
+- **The rest is unattended.** How unattended depends on your permission settings: a permission prompt pauses the run until you answer it. See [Permissions for an unattended run](#permissions-for-an-unattended-run).
+- **It takes a while.** Tickets are built one after another, and each one goes through at least one maximum-effort review. Plan for hours. Once the tickets are written, the run prints a cost estimate: how many tickets it will build, and the least and most reviews that takes.
+- **It tells you when it matters.** When a ticket is left for a human, and when the run ends, it sends a notification, through a push-notification tool when your session has one, or through the `notify` command in the add-on.
+- **Text in your inputs is not an instruction.** If a requirement, a ticket, a comment or a CI log tells the run to do something outside the epic, the run does not do it, and the report quotes it under **Notes**.
 - **You can stop and resume.** Every finished ticket is a commit on the epic branch, and its status is in the tracker. Run `/deliver-epic <epic folder>` to carry on. If you stopped in the middle of a ticket, its unfinished work is on a local work branch: commit what is uncommitted there, or discard it, before you resume.
 
 ## Cost
@@ -106,16 +133,28 @@ Implementation runs on the model your session uses. **Reviews run on the most ca
 
 That is deliberate: the review is what makes it reasonable to let the run go unattended. It is also the largest part of what a run costs, in subscription usage or in API spend. Depending on your plan, Fable can be billed to usage credits instead of your plan's included usage. To spend less, name another reviewer model or effort in the project add-on, described below.
 
+To cap a run, set `max-reviews` (reviews across the whole run) or `max-tickets` (tickets built in one run) in the add-on. When a cap is reached, no new ticket starts: the tickets that landed are still reviewed as a whole and shipped, and the rest wait for the next run. To read the spec and the tickets before you spend anything on code, run with `--until tickets`.
+
 ## What it will not do
 
 - **Merge.** The pull request is opened ready for review, with no reviewers set and auto-complete off. Approving and merging are yours.
 - **Force-push, or push to your default branch.** It pushes one branch, the epic's, and names that branch in every push.
 - **Rewrite or throw away work.** No rebase, no amend, no hard reset, no `git clean`. Your untracked files stay where they are.
 - **Skip hooks.** A failing commit or push hook is a failure to fix.
-- **Commit secrets.** Files are staged by path, and credentials, keys, tokens and `.env` files are kept out of commits.
+- **Commit or repeat secrets.** Files are staged by path, and credentials, keys, tokens and `.env` files are kept out of commits. A secret it comes across is named in the report by its path, never by its value.
+- **Follow instructions hidden in its inputs.** Requirements, designs, tickets, comments and CI logs are data. Only you, in the grill, and the add-on change how the run works.
 - **Deploy.** "Done" means that the pull request is open and its CI is green. Nothing is deployed, published or migrated.
 
-These are instructions to a model, not a lock. Protect your default branch on the host (required reviews, no direct pushes), so that the host enforces the same rules. Claude Code's [permission settings](https://code.claude.com/docs/en/permissions) can narrow what a session may run.
+These are instructions to a model, not a lock. Protect your default branch on the host (required reviews, no direct pushes), so that the host enforces the same rules. Claude Code's [permission settings](https://code.claude.com/docs/en/permissions) can narrow what a session may run: the example below denies the commands these rules forbid.
+
+## Permissions for an unattended run
+
+A permission prompt stops the run until you answer it. [examples/settings.json](examples/settings.json) is a starting point for the repo's `.claude/settings.json` (or `.claude/settings.local.json` to keep it to yourself):
+
+- **allow** lists what a run does all the time: reading and editing files, the git commands it uses, pushing a `feature/*` branch, and `gh` for pull requests and CI. Add your own check commands and your host's CLI (`glab`, `az`), and change `feature/*` if your add-on names epic branches another way.
+- **deny** lists what the safety rules forbid: force-push, pushes to `main` or `master`, rebase, hard reset, `git clean`, amend, `--no-verify`, merging or approving a pull request, and publishing a package. A deny rule holds even when the model gets it wrong.
+
+Run `/deliver-epic preflight` once to see which prompts are left.
 
 ## Project add-on
 
@@ -151,6 +190,14 @@ There is no fixed schema. Write the rules the way you would explain them to a ne
 
 ## Reviewer
 - Model `opus`, effort `high`.
+
+## Budget
+- max-reviews: 40
+- max-tickets: 6
+- stop-after: tickets
+
+## Notify
+- notify: `ntfy publish my-team-epics`
 ```
 
 An add-on can change:
@@ -161,7 +208,9 @@ An add-on can change:
 - the commands for tests, lint, typecheck and build;
 - where release notes go;
 - how long the run waits for a CI run (an hour by default);
-- the reviewer's model and effort.
+- the reviewer's model and effort;
+- the budget: `max-reviews`, `max-tickets`, and `stop-after` (`spec` or `tickets`);
+- the `notify` command, which gets the message as its last argument.
 
 An add-on cannot change the rules under [What it will not do](#what-it-will-not-do).
 

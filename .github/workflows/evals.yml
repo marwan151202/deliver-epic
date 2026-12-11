@@ -1,0 +1,53 @@
+name: Evals
+
+# Evals run Claude and cost API usage, so they do not run on every push:
+# start them by hand, and they run for each release tag.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CLAUDE_CODE_VERSION: 2.1.341
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the sandbox that evals need for Bash
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap socat
+
+      - name: Install Claude Code and Matt Pocock's skills
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          test -n "$ANTHROPIC_API_KEY" || { echo "Set the ANTHROPIC_API_KEY repository secret to run evals."; exit 1; }
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude plugin install mattpocock-skills@claude-plugins-official
+
+      - name: Run the eval suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude plugin eval plugins/deliver-epic \
+            --trust-plugin --scaffold \
+            --allow-tools "Bash(git *)" \
+            --runs 3 --threshold 0.8 \
+            --max-cost-usd 15 \
+            --no-publish \
+            --json eval-results.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: eval-results.json

@@ -2,7 +2,7 @@
 
 Open the report, publish the epic's spec, and record its costly decisions.
 
-**Already there?** If the epic arrived with its spec, do steps 1 and 5 only.
+**Already there?** If the epic arrived with its spec, do steps 1, 5 and 6 only.
 
 ## Steps
 
@@ -15,6 +15,7 @@ Open the report, publish the epic's spec, and record its costly decisions.
 3. **Record the decisions that are costly to reverse.** Read Matt's `domain-modeling` skill: it says which decisions earn an ADR, what an ADR looks like, and how new terms enter the glossary. Write the ADRs and the glossary entries where `docs/agents/domain.md` says they live, and list the ADRs under the report's **New ADRs**. A costly decision that did not earn an ADR gets a line there saying why.
 4. **Update what the add-on names**: a traceability file, an index, any other artefact it ties to a new epic.
 5. **Commit** everything this phase wrote, and any part of the epic folder that is still uncommitted, as one `docs` commit in the repo's message style.
+6. **Stop here** if the run was started with `--until spec` or the add-on says `stop-after: spec`: see **Stopping early** in the skill.
 
 ## Done when
 

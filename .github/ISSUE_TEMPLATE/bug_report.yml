@@ -2,6 +2,9 @@ name: Bug report
 description: A run did something it should not have, or stopped where it should not.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: The **Versions** line at the top of `report.md` has the three versions asked for below.
   - type: dropdown
     id: phase
     attributes:
@@ -9,6 +12,7 @@ body:
       description: Where was the run when it went wrong?
       options:
         - Setup
+        - Preflight or status
         - 1. Grill
         - 2. Branch
         - 3. Spec
@@ -35,6 +39,13 @@ body:
       description: Remove anything private first.
       render: markdown
   - type: input
+    id: plugin-version
+    attributes:
+      label: deliver-epic version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
     id: claude-version
     attributes:
       label: Claude Code version
@@ -45,6 +56,8 @@ body:
     id: matt-version
     attributes:
       label: mattpocock-skills version
+    validations:
+      required: true
   - type: dropdown
     id: tracker
     attributes:
@@ -54,4 +67,4 @@ body:
     id: host
     attributes:
       label: Git host
-      options: [GitHub, Azure DevOps, Other]
+      options: [GitHub, GitLab, Azure DevOps, Other]
