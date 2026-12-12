@@ -16,8 +16,10 @@ A loop's work stays on its own local branch until it has been reviewed, and reac
 
 Both are fresh subagents: start each with the Agent tool as `subagent_type: "general-purpose"`. A fork would bring this conversation with it and drop the model and effort you set, so it serves neither role. Each prompt is one line, `Read <absolute path of the brief> and follow it.`, followed by the inputs which that brief's **Inputs** section lists. Read that section the first time you start one.
 
-- **Implementer**: [briefs/implementer.md](briefs/implementer.md). Start it with no `model` and no `effort`, so that it runs on this session's model.
-- **Reviewer**: [briefs/reviewer.md](briefs/reviewer.md). Start it with the model and effort that Setup settled; if you no longer hold them, settle them again. Its first report states the model it ran as: keep that for the record.
+- **Implementer**: [briefs/implementer.md](briefs/implementer.md). Start it with the implementer's model and effort that Setup settled. `Session default` means no `model` (or no `effort`) on the call, so that it runs on this session's.
+- **Reviewer**: [briefs/reviewer.md](briefs/reviewer.md). Start it with the reviewer's model and effort that Setup settled, the same way. Its first report states the model it ran as: keep that for the record.
+
+If you no longer hold the settled pairs (after a compaction, or on a resume), read them from the report's **Implementer** and **Reviewer** lines; ask the user again only when the report has none.
 
 One implementer and one reviewer serve a whole loop. Continue each with SendMessage, so that it keeps what it learned in earlier rounds; if one can no longer be continued, start a fresh one from its brief and add the findings so far to its inputs. The implementer that built the work stays on as the loop's implementer. Every loop gets a fresh reviewer.
 

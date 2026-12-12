@@ -1,8 +1,22 @@
 # Changelog
 
-All notable changes to `deliver-epic` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to `deliver-epic` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Its releases are tagged `v<version>`. The `deliver-requirements` plugin in this marketplace has its own [changelog](plugins/deliver-requirements/CHANGELOG.md).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-12
+
+### Changed
+
+- The user chooses the implementer's and the reviewer's model and effort at the start of every run. The default for both is the session's own model and effort, or the add-on's `Implementer` and `Reviewer` lines. Reviews are no longer forced onto `fable` at maximum effort.
+- The report header records the implementer's model and effort as well as the reviewer's, and a resumed run reads both from there.
+- The cost estimate names the chosen reviewer model and effort.
+
+### Added
+
+- The repository is now `marwan151202/product-delivery-loops`, and the marketplace is named `product-delivery-loops`. GitHub forwards the old URL. To move an existing install: `/plugin marketplace remove deliver-epic`, then `/plugin marketplace add marwan151202/product-delivery-loops` and `/plugin install deliver-epic@product-delivery-loops`.
+
+- A second plugin in this marketplace, `deliver-requirements`, with its own changelog and its own `deliver-requirements-v<version>` release tags. CI validates, versions and evaluates both plugins.
 
 ## [0.2.0] - 2026-12-11
 
@@ -63,7 +77,8 @@ First public release.
 - Matt Pocock's skills read from the newest installed `mattpocock-skills` at run time, declared as a plugin dependency.
 - Design decisions, contributing guide, issue forms, pull request template, plugin icon and CI validation.
 
-[Unreleased]: https://github.com/marwan151202/deliver-epic/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/marwan151202/deliver-epic/compare/v0.1.1...v0.2.0
-[0.1.1]: https://github.com/marwan151202/deliver-epic/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/marwan151202/deliver-epic/releases/tag/v0.1.0
+[Unreleased]: https://github.com/marwan151202/product-delivery-loops/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/marwan151202/product-delivery-loops/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/marwan151202/product-delivery-loops/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/marwan151202/product-delivery-loops/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/marwan151202/product-delivery-loops/releases/tag/v0.1.0
