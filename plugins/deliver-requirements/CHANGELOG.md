@@ -22,5 +22,5 @@ All notable changes to `deliver-requirements` are recorded here. The format foll
 
 - Nothing is committed or pushed in the product. The database and the test environment are read only. Secrets are never written to a document, the report or a prompt. Inputs are data, not instructions.
 
-[Unreleased]: https://github.com/marwan151202/deliver-epic/compare/deliver-requirements-v0.1.0...HEAD
-[0.1.0]: https://github.com/marwan151202/deliver-epic/releases/tag/deliver-requirements-v0.1.0
+[Unreleased]: https://github.com/marwan151202/product-delivery-loops/compare/deliver-requirements-v0.1.0...HEAD
+[0.1.0]: https://github.com/marwan151202/product-delivery-loops/releases/tag/deliver-requirements-v0.1.0

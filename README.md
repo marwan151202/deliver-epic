@@ -1,8 +1,19 @@
-# deliver-epic
+# product-delivery-loops
 
-[![Validate plugins](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml/badge.svg)](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml)
+[![Validate plugins](https://github.com/marwan151202/product-delivery-loops/actions/workflows/validate.yml/badge.svg)](https://github.com/marwan151202/product-delivery-loops/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8b5cf6)](https://claude.com/claude-code)
+
+Product delivery loops for [Claude Code](https://claude.com/claude-code): each one is a single command that grills you until the work is clear, then hands the work and its review to independent subagents, loops until the review is clean, and reports every change.
+
+| Plugin | Command | Takes | To |
+| --- | --- | --- | --- |
+| `deliver-requirements` | `/deliver-requirements` | new requirements | updated BRD, PRD, backlog and sprint files, and a change report ([details](#deliver-requirements)) |
+| `deliver-epic` | `/deliver-epic` | an epic's requirements and design | an open pull request and a done report (below) |
+
+You choose the model and effort of the worker and the reviewer at the start of each run; the default is your session's own.
+
+## deliver-epic
 
 One command that takes an epic from requirements and a design to an open pull request.
 
@@ -10,7 +21,7 @@ One command that takes an epic from requirements and a design to an open pull re
 
 You answer questions at the start. After that it works on its own, and it stops at the pull request: reviewing and merging stay with you.
 
-This marketplace holds a second plugin, [`deliver-requirements`](#deliver-requirements), for the step before: it takes new requirements into your BRD, PRD, backlog and sprint files.
+For the step before, [`deliver-requirements`](#deliver-requirements) takes new requirements into your BRD, PRD, backlog and sprint files.
 
 ## The flow
 
@@ -54,8 +65,8 @@ A ticket that is clean but has one criterion only a person can check (a real inb
 In Claude Code:
 
 ```
-/plugin marketplace add marwan151202/deliver-epic
-/plugin install deliver-epic@deliver-epic
+/plugin marketplace add marwan151202/product-delivery-loops
+/plugin install deliver-epic@product-delivery-loops
 ```
 
 If `/deliver-epic` does not show up afterwards, run `/reload-plugins` or restart Claude Code.
@@ -229,11 +240,11 @@ An add-on cannot change the rules under [What it will not do](#what-it-will-not-
 
 ## Updating
 
-Marketplaces you add yourself do not update on their own unless you turn auto-update on for them in the `/plugin` menu. To update by hand in Claude Code, run `/plugin`, open the **Marketplaces** tab, select `deliver-epic` and choose **Update marketplace**. Or from a shell:
+Marketplaces you add yourself do not update on their own unless you turn auto-update on for them in the `/plugin` menu. To update by hand in Claude Code, run `/plugin`, open the **Marketplaces** tab, select `product-delivery-loops` and choose **Update marketplace**. Or from a shell:
 
 ```
-claude plugin marketplace update deliver-epic
-claude plugin update deliver-epic@deliver-epic
+claude plugin marketplace update product-delivery-loops
+claude plugin update deliver-epic@product-delivery-loops
 ```
 
 Then run `/reload-plugins`, or start a new session.
@@ -267,7 +278,7 @@ It never commits or pushes, never writes to the database, the test environment o
 ### Install and set up
 
 ```
-/plugin install deliver-requirements@deliver-epic
+/plugin install deliver-requirements@product-delivery-loops
 ```
 
 Then, once in each product's folder:
