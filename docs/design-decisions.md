@@ -26,11 +26,11 @@ Why `deliver-epic` works the way it does. Each decision came out of a grilling s
 
 **Why.** "Review, then maybe fix" leaves findings behind. A clean review is the bar that makes an unattended run trustworthy. The cap stops a loop that no longer converges, which is a sign a person is needed.
 
-## 5. The strongest model reviews, at maximum effort
+## 5. The user chooses the models, and the session's model is the default
 
-**Decision.** Reviews run on the most capable model available (`fable`, falling back to `opus`) at maximum effort. Implementation runs on the session's model.
+**Decision.** Before any work starts, the run asks which model and effort build and which review. The default for both is the session's own model and effort, or what the project add-on names. (Up to 0.2.0, reviews were forced onto the most capable model, `fable`, at maximum effort.)
 
-**Why.** The review is what allows the user to walk away during the run, so it is where capability matters most. It is also where the cost goes, which is why the README says so plainly and the project add-on can lower it.
+**Why.** The review is what allows the user to walk away during the run, so it is where capability matters most, but it is also where the cost goes, and a forced `fable` at maximum effort cost more than many runs need. The person paying should choose. Many users do not know how to choose, so the default is the model they already chose for their session, and the README explains what a stronger reviewer buys.
 
 ## 6. A stuck ticket never blocks the rest silently
 

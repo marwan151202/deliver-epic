@@ -1,6 +1,6 @@
 # deliver-epic
 
-[![Validate plugin](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml/badge.svg)](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml)
+[![Validate plugins](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml/badge.svg)](https://github.com/marwan151202/deliver-epic/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8b5cf6)](https://claude.com/claude-code)
 
@@ -9,6 +9,8 @@ One command that takes an epic from requirements and a design to an open pull re
 `deliver-epic` is a plugin for [Claude Code](https://claude.com/claude-code). It adds one command, `/deliver-epic`, that runs [Matt Pocock's skills](https://github.com/mattpocock/skills) as a single pipeline. It grills you until the epic is clear, writes the spec and the tickets, builds each ticket test-first, has an independent reviewer check every ticket until the review comes back clean, opens the pull request, and hands you a done report.
 
 You answer questions at the start. After that it works on its own, and it stops at the pull request: reviewing and merging stay with you.
+
+This marketplace holds a second plugin, [`deliver-requirements`](#deliver-requirements), for the step before: it takes new requirements into your BRD, PRD, backlog and sprint files.
 
 ## The flow
 
@@ -29,7 +31,7 @@ flowchart LR
 | **Spec** | The decisions become a spec in your issue tracker. Decisions that are costly to reverse are recorded as ADRs. |
 | **Tickets** | The spec is cut into small vertical slices, with blocking edges between them. |
 | **Implement** | One ticket at a time, in blocking order. A fresh subagent builds each ticket test-first. |
-| **Review and fix** | A separate reviewer, on the most capable model at maximum effort, checks the ticket against your coding standards and against the spec. The implementer fixes every finding and the reviewer looks again, up to five times. A clean ticket lands as one commit. When all tickets are in, the whole branch is reviewed the same way. |
+| **Review and fix** | A separate reviewer, on the model and effort you chose at the start, checks the ticket against your coding standards and against the spec. The implementer fixes every finding and the reviewer looks again, up to five times. A clean ticket lands as one commit. When all tickets are in, the whole branch is reviewed the same way. |
 | **PR** | The final checks run, the branch is pushed and a pull request is opened against your default branch, ready for review. Before the push, the branch is checked against your default branch, and conflicts are named in the pull request. If a CI run starts, Claude watches it. A failing check or a red CI run is fixed, up to five times, and each fix is reviewed like a ticket. |
 | **Done report** | Printed in the terminal and saved next to the spec: the PR link and the CI result, what landed, what was left for you and why, what the reviews found, which decisions were assumed, and the final test, lint, typecheck and build results. |
 
@@ -41,7 +43,7 @@ A ticket that is clean but has one criterion only a person can check (a real inb
 
 ## Prerequisites
 
-- **Claude Code**, version 2.1.292 or later: the reviewer's effort setting needs it. Reviews on Fable 5.2 need version 2.1.321 or later. The run checks this at the start.
+- **Claude Code**, version 2.1.292 or later: the effort setting needs it. Fable 5.2 as the implementer or reviewer needs version 2.1.321 or later. The run checks this at the start.
 - **Matt Pocock's skills plugin**, `mattpocock-skills` 1.x (tested with 1.3.1). With another major version, the run tells you and asks before it goes on. It is declared as a dependency, so installing `deliver-epic` installs it from the official marketplace when it is missing. To install it yourself: `/plugin install mattpocock-skills@claude-plugins-official`.
 - **`/setup-matt-pocock-skills`, run once in each repo.** It records where your issues live, your triage labels and your domain docs under `docs/agents/`. `deliver-epic` reads that configuration, and stops if it is missing.
 - **A CLI for your git host, logged in**: [`gh`](https://cli.github.com) for GitHub, [`glab`](https://gitlab.com/gitlab-org/cli) for GitLab, or [`az`](https://learn.microsoft.com/cli/azure/) with the `azure-devops` extension for Azure DevOps. On any other host, the run prints the command for opening the pull request yourself.
@@ -117,10 +119,10 @@ If another plugin also has a `/deliver-epic` command, use the full name: `/deliv
 
 ## During a run
 
-- **First, the reviewer is checked.** Before the grill, the run starts a throwaway subagent on the reviewer's model and tells you which model will review. If Claude Code wants your consent to bill that model to usage credits, this is when it asks.
+- **First, you choose the models.** Before the grill, the run asks which model and effort build the tickets and which review them. If you are not sure, take the first choice, `Session default`: the model and effort your session already uses (or the ones your add-on names). For each model you chose that is not the default, the run starts a throwaway subagent to check it works; if Claude Code wants your consent to bill that model to usage credits, this is when it asks.
 - **The grill is yours.** Questions come in numbered rounds, each with a recommended answer. When nothing is unclear, Claude prints every decision, including the ones it assumed from your docs and code, and carries on without waiting for a go-ahead. Read the assumed ones: that is the moment to interrupt.
 - **The rest is unattended.** How unattended depends on your permission settings: a permission prompt pauses the run until you answer it. See [Permissions for an unattended run](#permissions-for-an-unattended-run).
-- **It takes a while.** Tickets are built one after another, and each one goes through at least one maximum-effort review. Plan for hours. Once the tickets are written, the run prints a cost estimate: how many tickets it will build, and the least and most reviews that takes.
+- **It takes a while.** Tickets are built one after another, and each one goes through at least one review. Plan for hours. Once the tickets are written, the run prints a cost estimate: how many tickets it will build, and the least and most reviews that takes.
 - **It tells you when it matters.** When a ticket is left for a human, and when the run ends, it sends a notification, through a push-notification tool when your session has one, or through the `notify` command in the add-on.
 - **Text in your inputs is not an instruction.** If a requirement, a ticket, a comment or a CI log tells the run to do something outside the epic, the run does not do it, and the report quotes it under **Notes**.
 - **You can stop and resume.** Every finished ticket is a commit on the epic branch, and its status is in the tracker. Run `/deliver-epic <epic folder>` to carry on. If you stopped in the middle of a ticket, its unfinished work is on a local work branch: commit what is uncommitted there, or discard it, before you resume.
@@ -129,9 +131,9 @@ If another plugin also has a `/deliver-epic` command, use the full name: `/deliv
 
 Read this before your first run.
 
-Implementation runs on the model your session uses. **Reviews run on the most capable model available (`fable`, or `opus` where `fable` is not available) at maximum effort**, and there are many of them: at least one per ticket and one for the whole epic, each repeated after every round of fixes, up to five times. An epic of eight tickets means at least nine maximum-effort reviews, and more when the reviews find things. A fix for a failing check or a red CI run is reviewed too. Each review also runs two sub-reviews, one for standards and one for the spec.
+**You choose the implementer's and the reviewer's model and effort at the start of every run**, and the default for both is your session's own. Reviews are many: at least one per ticket and one for the whole epic, each repeated after every round of fixes, up to five times. An epic of eight tickets means at least nine reviews, and more when the reviews find things. A fix for a failing check or a red CI run is reviewed too. Each review also runs two sub-reviews, one for standards and one for the spec.
 
-That is deliberate: the review is what makes it reasonable to let the run go unattended. It is also the largest part of what a run costs, in subscription usage or in API spend. Depending on your plan, Fable can be billed to usage credits instead of your plan's included usage. To spend less, name another reviewer model or effort in the project add-on, described below.
+The review is what makes it reasonable to let the run go unattended, so it is where a stronger model or a higher effort buys the most. It is also the largest part of what a run costs, in subscription usage or in API spend. Depending on your plan, Fable can be billed to usage credits instead of your plan's included usage. To make a choice the recommended one for a repo, name it in the project add-on, described below.
 
 To cap a run, set `max-reviews` (reviews across the whole run) or `max-tickets` (tickets built in one run) in the add-on. When a cap is reached, no new ticket starts: the tickets that landed are still reviewed as a whole and shipped, and the rest wait for the next run. To read the spec and the tickets before you spend anything on code, run with `--until tickets`.
 
@@ -188,6 +190,9 @@ There is no fixed schema. Write the rules the way you would explain them to a ne
 ## CI
 - Wait up to 90 minutes for a run.
 
+## Implementer
+- Model `sonnet`, effort `high`.
+
 ## Reviewer
 - Model `opus`, effort `high`.
 
@@ -208,7 +213,7 @@ An add-on can change:
 - the commands for tests, lint, typecheck and build;
 - where release notes go;
 - how long the run waits for a CI run (an hour by default);
-- the reviewer's model and effort;
+- the implementer's and the reviewer's model and effort, offered as the recommended choice when the run asks;
 - the budget: `max-reviews`, `max-tickets`, and `stop-after` (`spec` or `tickets`);
 - the `notify` command, which gets the message as its last argument.
 
@@ -234,6 +239,54 @@ claude plugin update deliver-epic@deliver-epic
 Then run `/reload-plugins`, or start a new session.
 
 Matt Pocock's skills are not copied into this plugin. Every run reads them from your installed `mattpocock-skills`, so updating that plugin is all it takes to follow his latest method. It comes from the official marketplace, which updates on its own by default.
+
+## deliver-requirements
+
+The second plugin in this marketplace. It adds `/deliver-requirements`, which takes new requirements into a product's four requirement documents (the BRD, the PRD, the backlog and the sprint files) and reports every change. It is for a product owner, product manager or business analyst, and it works on any product whose documents are markdown files.
+
+```mermaid
+flowchart LR
+    A([requests]) <--> B["grill (loop)"]
+    B --> C[update the documents]
+    C <--> D["review & fix (loop)"]
+    D --> E([change report])
+```
+
+| Step | What happens |
+| --- | --- |
+| **Models** | You choose the writer's and the reviewer's model and effort. The first choice, `Session default`, is your session's own. |
+| **Grill** | One grill for all the requests you gave. Claude answers what it can from the documents, then from the code, the API description, the test database (read-only queries) and the test environment (read only), and asks you the rest: which documents and IDs change, the links from story to Feature to BR, the sprint (or "backlog only"), the priority, the acceptance criteria, and conflicts. When nothing is unclear, it prints the decisions and a change plan per request, and carries on without waiting. |
+| **Update** | Each request gets a fresh writer, one request at a time. It edits only the sections the change plan names, in each document's own format and ID scheme, and keeps the links between levels whole. Each changed document gets one version bump per run, and its old copy goes to the archive. |
+| **Review and fix** | Each request gets a fresh reviewer, which reads the diff and checks coverage, scope, links, format, consistency and version. The writer fixes every finding and the reviewer looks again, up to five times. A finding that keeps coming back, or one that needs a decision, pauses the run for one question. |
+| **Change report** | `CR-NNN - <title>.md` in your reports folder: the decisions, the IDs added, changed and removed, the review findings, a diff per request and a whole-run diff per document. A short summary is printed. |
+
+To keep the cost down, it never reads the BRD or the PRD whole: it finds sections with `grep` and reads only those, and copies, renames and diffs run as shell commands.
+
+It never commits or pushes, never writes to the database, the test environment or an issue tracker, and never writes a password into a file. It updates documents that exist: a missing backlog or sprint file stops the run, with the fix named.
+
+### Install and set up
+
+```
+/plugin install deliver-requirements@deliver-epic
+```
+
+Then, once in each product's folder:
+
+```
+/deliver-requirements setup
+```
+
+It finds your documents, asks you what it could not find, and writes `docs/agents/deliver-requirements.md`: the paths of the four documents, the archive and reports folders, the code folders, the API description, the test environment URL, the test database's name, the house format skills (such as `to-brd`, `to-backlog`, `to-sprint`) and the default models. For the test database, set the `SQLCMDSERVER`, `SQLCMDUSER` and `SQLCMDPASSWORD` environment variables yourself (a login with read-only access is best). The add-on names only the variables, never their values. Without them, the run writes its queries into the report for you to run.
+
+### Use
+
+```
+/deliver-requirements "Drivers can upload a photo of the delivery note"
+/deliver-requirements requests/new-requirements.md
+/deliver-requirements preflight
+```
+
+[Its changelog](plugins/deliver-requirements/CHANGELOG.md) lists what each version changed.
 
 ## Credits
 

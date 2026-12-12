@@ -6,7 +6,8 @@
 - **CI:** <passed | failing: what fails | still running: link | no CI run started> on commit `<hash>`, after <n> fixes
 - **Default branch:** <merges cleanly | conflicts in: files | not checked: why>, <n> commits behind `<default>`
 - **Tickets:** <n> landed, <n> left for a human, <n> held, <n> not ready, <n> still open behind the budget
-- **Reviewer:** <model> at <effort> effort (<fallback used, if any>; "self-reported" when only the model's own answer names it)
+- **Implementer:** <model> at <effort> effort ("session default" when so; "self-reported" when only the model's own answer names it)
+- **Reviewer:** <model> at <effort> effort (as above)
 - **Versions:** deliver-epic <version>, mattpocock-skills <version>, Claude Code <version>
 - **Deployed:** Nothing. This run is done when the pull request is open and its CI is green: <reached | not reached: why>. A person reviews it, merges it and deploys it.
 

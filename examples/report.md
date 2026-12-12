@@ -12,8 +12,9 @@
 - **CI:** passed on commit `9c41e7a`, after 1 fix
 - **Default branch:** merges cleanly, 3 commits behind `main`
 - **Tickets:** 4 landed, 1 left for a human, 1 held, 0 not ready, 0 still open behind the budget
+- **Implementer:** Opus 5.5 at high effort (session default)
 - **Reviewer:** Fable 5.2 at max effort
-- **Versions:** deliver-epic 0.2.0, mattpocock-skills 1.3.1, Claude Code 2.1.341
+- **Versions:** deliver-epic 0.3.0, mattpocock-skills 1.3.1, Claude Code 2.1.341
 - **Deployed:** Nothing. This run is done when the pull request is open and its CI is green: reached. A person reviews it, merges it and deploys it.
 
 ## Tickets landed
